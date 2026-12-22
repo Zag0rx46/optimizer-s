@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateProgramFile>false</GenerateProgramFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+    <ProjectReference Include="../../src/OptimizerS.Core/OptimizerS.Core.csproj" />
+    <ProjectReference Include="../../src/OptimizerS.Windows/OptimizerS.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <Compile Include="../Performance.cs" Link="Performance.cs"/>
+    <Compile Include="../../src/OptimizerS.Windows/WindowCloser.cs" Link="Guest/WindowCloser.cs"/>
+    <ProjectReference Include="../OptimizerS.WindowFixture/OptimizerS.WindowFixture.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CopyGuestFixture" AfterTargets="Build">
+    <ItemGroup>
+      <GuestFiles Include="../OptimizerS.WindowFixture/bin/$(Configuration)/net10.0-windows/OptimizerS.WindowFixture.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GuestFiles)" DestinationFolder="$(TargetDir)fixture" />
+  </Target>
+</Project>

@@ -1,0 +1,436 @@
+<Window x:Class="OptimizerS.App.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:OptimizerS.App"
+ Title="Optimizer S" Width="1110" Height="750" MinWidth="740" MinHeight="480"
+ WindowStartupLocation="CenterScreen" Background="{DynamicResource Canvas}"
+ FontFamily="Segoe UI" FontSize="14" Language="tr-TR"
+ UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <ResourceDictionary Source="Controls.xaml"/>
+  </Window.Resources>
+  <Border Background="{DynamicResource Canvas}" SizeChanged="FitContent">
+  <Grid x:Name="Layout">
+    <Grid.ColumnDefinitions><ColumnDefinition x:Name="NavColumn" Width="214"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border x:Name="Sidebar" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="16,27,16,20">
+      <DockPanel>
+        <StackPanel x:Name="Brand" DockPanel.Dock="Top" Orientation="Horizontal" Margin="9,0,0,40">
+          <Border CornerRadius="11" Width="38" Height="38" Background="{DynamicResource PrimaryFill}">
+            <Path Stroke="White" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" Data="M19,3 H9 C2,3 2,12 9,12 H15 C22,12 22,21 15,21 H4"/>
+          </Border>
+          <TextBlock x:Name="BrandName" Margin="10,0,0,0" FontSize="19" FontWeight="Bold" Text="Optimizer S"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+          <Button x:Name="ThemeButton" Click="SwitchTheme" HorizontalContentAlignment="Left" Content="Koyu tema"/>
+          <TextBlock x:Name="VersionLabel" Style="{StaticResource Muted}" FontSize="13" Margin="7,17,0,0" Text="1.0.0   /   RC 1"/>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+          <RadioButton x:Name="HomeNav" Tag="&#xE80F;" Content="Genel bakış" Checked="Navigate"/>
+          <RadioButton x:Name="CareNav" Tag="&#xEA99;" Content="Akıllı bakım" IsEnabled="{Binding Ready}" Checked="Navigate"/>
+        <RadioButton x:Name="StorageNav" Tag="&#xEDA2;" Content="Depolama" Checked="Navigate"/>
+        <RadioButton x:Name="AppsNav" Tag="&#xECAA;" Content="Uygulamalar" Checked="Navigate"/>
+        <RadioButton x:Name="ServicesNav" Tag="&#xE950;" Content="Hizmetler" Checked="Navigate"/>
+          <RadioButton x:Name="ToolsNav" Tag="&#xE9D2;" Content="Analiz araçları" IsEnabled="{Binding Ready}" Checked="Navigate"/>
+          <RadioButton x:Name="MoreNav" Tag="&#xE713;" Content="Ayarlar" IsEnabled="{Binding Ready}" Checked="Navigate"/>
+          <RadioButton Visibility="Collapsed" x:Name="TrialNav" IsEnabled="{Binding Ready}" Tag="&#xE9D9;" Content="Deneme alanı" Checked="Navigate"/>
+        </StackPanel></ScrollViewer>
+      </DockPanel>
+    </Border>
+    <DockPanel x:Name="Page" Grid.Column="1" Margin="32,28,32,18">
+      <DockPanel x:Name="PageHeader" DockPanel.Dock="Top" Margin="0,0,0,24">
+        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" x:Name="ReviewControls">
+        <Button x:Name="QuickButton" Style="{StaticResource Primary}" Click="Quick" VerticalAlignment="Center" AutomationProperties.Name="Hızlı incele" Visibility="{Binding Ready, Converter={StaticResource VisibleIf}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" Foreground="White" FontSize="16" Margin="0,0,9,0"/>
+            <TextBlock Text="Hızlı incele" Foreground="White"/>
+          </StackPanel>
+        </Button>
+        <Button VerticalAlignment="Center" Content="Durdur" Click="Cancel" Visibility="{Binding Busy, Converter={StaticResource VisibleIf}}"/>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock x:Name="PageTitle" FontSize="28" FontWeight="SemiBold" Text="Genel bakış"/>
+          <TextBlock x:Name="Caption" Style="{StaticResource Muted}" Margin="1,5,10,0"/>
+        </StackPanel>
+      </DockPanel>
+      <DockPanel x:Name="PageFooter" DockPanel.Dock="Bottom" Margin="0,15,0,0">
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Text="{Binding Time}" AutomationProperties.Name="Son inceleme saati"/>
+        <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="14" Foreground="{DynamicResource Accent}" Margin="0,0,8,0"/>
+        <TextBlock x:Name="ReviewStatus" Style="{StaticResource Muted}" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+      </DockPanel>
+      <Grid>
+        <local:Workbench x:Name="Bench" Visibility="Collapsed"/>
+        <ContentControl HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" x:Name="TrialPage" Visibility="Collapsed"/>
+        <ScrollViewer x:Name="HomePage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="0,0,6,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Border Style="{StaticResource Panel}" Grid.Column="0">
+              <StackPanel>
+                <DockPanel>
+                  <TextBlock Style="{StaticResource Glyph}" Text="&#xEDA2;" Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
+                  <TextBlock Text="{Binding DriveName}" FontWeight="SemiBold"/>
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,12">
+                  <TextBlock FontSize="27" FontWeight="SemiBold" Text="{Binding Free}"/>
+                  <TextBlock Text="boş" Margin="9,7,0,0" Style="{StaticResource Muted}"/>
+                </StackPanel>
+                <ProgressBar Height="7" BorderThickness="0" Background="{DynamicResource Line}" Foreground="{DynamicResource Accent}" Value="{Binding DiskPercent, Mode=OneWay}" AutomationProperties.Name="Disk kullanımı"/>
+                <DockPanel Margin="0,9,0,0">
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Text="{Binding DiskPercent, StringFormat='Kullanım %{0:N0}'}"/>
+                  <TextBlock Style="{StaticResource Muted}" Text="{Binding DiskTotal}"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Panel}" Grid.Column="2">
+              <StackPanel>
+                <DockPanel>
+                  <TextBlock Style="{StaticResource Glyph}" Text="&#xE950;" Foreground="{DynamicResource Violet}" Margin="0,0,10,0"/>
+                  <TextBlock Text="Fiziksel bellek" FontWeight="SemiBold"/>
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,12">
+                  <TextBlock FontSize="27" FontWeight="SemiBold" Text="{Binding Available}"/>
+                  <TextBlock Text="kullanılabilir" Margin="9,7,0,0" Style="{StaticResource Muted}"/>
+                </StackPanel>
+                <ProgressBar Height="7" BorderThickness="0" Background="{DynamicResource Line}" Foreground="{DynamicResource Violet}" Value="{Binding RamPercent, Mode=OneWay}" AutomationProperties.Name="Bellek kullanımı"/>
+                <DockPanel Margin="0,9,0,0">
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Text="{Binding RamPercent, StringFormat='Kullanım %{0:N0}'}"/>
+                  <TextBlock Style="{StaticResource Muted}" Text="{Binding RamTotal}"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            </Grid>
+            <DockPanel Margin="0,12,0,0">
+              <Button x:Name="RefreshSpace" DockPanel.Dock="Right" Content="Ölçümü yenile" Padding="12,6" Click="RefreshSpaceClick"
+                      ToolTip="Dosya ve uygulama taraması yapmadan disk ve bellek ölçümlerini yeniler."/>
+              <TextBlock x:Name="SpaceChange" Text="{Binding SpaceChange}" VerticalAlignment="Center" FontWeight="SemiBold"
+                         TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Foreground="{DynamicResource Accent}"
+                         ToolTip="Sistem diskinin bu oturumdaki ilk ölçümüne göre fark. Diğer uygulamalar da boş alanı değiştirebilir."/>
+            </DockPanel>
+            <WrapPanel Margin="0,16,0,0" IsEnabled="{Binding Ready}">
+              <Button Style="{StaticResource Primary}" Content="Akıllı bakım" Click="GoCare" Margin="0,0,8,4"/>
+              <Button Content="Disk haritası" Click="GoTools" Margin="0,0,8,4"/>
+              <Button Content="RAM ölç" Click="GoRam" Margin="0,0,8,4"/>
+              <Button Content="Oyun modu" Click="GoGame" Margin="0,0,8,4"/>
+            </WrapPanel>
+            <TextBlock x:Name="MachineUse" Style="{StaticResource Muted}" Text="{Binding Utilization}" Margin="0,8,0,0"/>
+            <TextBlock x:Name="LastCare" Style="{StaticResource Muted}" Text="Henüz bakım yapılmadı." Margin="0,10,0,0"/>
+            <TextBlock Margin="0,16,0,12" FontWeight="SemiBold" FontSize="18" Text="İnceleme alanları"/>
+            <Button Margin="0,0,0,10" Padding="18,15" HorizontalContentAlignment="Stretch" Tag="Storage" Click="OpenPage" AutomationProperties.Name="Depolama">
+              <DockPanel>
+                <Border Width="42" Height="42" CornerRadius="11" Background="{DynamicResource Mint}" Margin="0,0,15,0">
+                  <TextBlock Style="{StaticResource Glyph}" Text="&#xEDA2;" Foreground="{DynamicResource Accent}"/>
+                </Border>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" FontSize="14" Foreground="{DynamicResource MutedInk}" Text="&#xE76C;" Margin="14,0,0,0"/>
+                <TextBlock DockPanel.Dock="Right" MaxWidth="220" Text="{Binding Storage.Summary}" Style="{StaticResource Muted}" FontWeight="Normal" HorizontalAlignment="Right" TextAlignment="Right"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Style="{StaticResource Heading}" Text="Depolama"/>
+                  <TextBlock Style="{StaticResource Muted}" Margin="0,3,8,0" FontWeight="Normal" Text="Geçici dosyalar ve İndirilenler"/>
+                </StackPanel>
+              </DockPanel>
+            </Button>
+            <Button Margin="0,0,0,10" Padding="18,15" HorizontalContentAlignment="Stretch" Tag="Apps" Click="OpenPage" AutomationProperties.Name="Uygulamalar">
+              <DockPanel>
+                <Border Width="42" Height="42" CornerRadius="11" Background="{DynamicResource Lavender}" Margin="0,0,15,0">
+                  <TextBlock Style="{StaticResource Glyph}" Text="&#xECAA;" Foreground="{DynamicResource Violet}"/>
+                </Border>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" FontSize="14" Foreground="{DynamicResource MutedInk}" Text="&#xE76C;" Margin="14,0,0,0"/>
+                <TextBlock DockPanel.Dock="Right" MaxWidth="220" Text="{Binding Apps.Summary}" Style="{StaticResource Muted}" FontWeight="Normal" HorizontalAlignment="Right" TextAlignment="Right"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Style="{StaticResource Heading}" Text="Uygulamalar"/>
+                  <TextBlock Style="{StaticResource Muted}" Margin="0,3,8,0" FontWeight="Normal" Text="Bellek kullanımı ve başlangıç kayıtları"/>
+                </StackPanel>
+              </DockPanel>
+            </Button>
+            <Button Margin="0,0,0,10" Padding="18,15" HorizontalContentAlignment="Stretch" Tag="Services" Click="OpenPage" AutomationProperties.Name="Hizmetler">
+              <DockPanel>
+                <Border Width="42" Height="42" CornerRadius="11" Background="{DynamicResource Sky}" Margin="0,0,15,0">
+                  <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" Foreground="{DynamicResource Blue}"/>
+                </Border>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" FontSize="14" Foreground="{DynamicResource MutedInk}" Text="&#xE76C;" Margin="14,0,0,0"/>
+                <TextBlock DockPanel.Dock="Right" MaxWidth="220" Text="{Binding Services.Summary}" Style="{StaticResource Muted}" FontWeight="Normal" HorizontalAlignment="Right" TextAlignment="Right"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Style="{StaticResource Heading}" Text="Hizmetler"/>
+                  <TextBlock Style="{StaticResource Muted}" Margin="0,3,8,0" FontWeight="Normal" Text="Durum, ortak işlemler ve bağımlılıklar"/>
+                </StackPanel>
+              </DockPanel>
+            </Button>
+            <TextBlock Margin="1,9,0,0" Style="{StaticResource Muted}" Text="Hızlı inceleme İndirilenler klasörünü atlar. Dosyalarınız ve ayarlarınız değişmez."/>
+          </StackPanel>
+        </ScrollViewer>
+        <DockPanel x:Name="StoragePage" Visibility="Collapsed">
+          <StackPanel DockPanel.Dock="Top">
+            <WrapPanel IsEnabled="{Binding Ready}">
+              <Button Content="Geçici dosyalar" Click="StorageFirst" Margin="0,0,8,8"/>
+              <Button x:Name="StorageSecondButton" Content="İndirilenler" Click="StorageSecond" Margin="0,0,8,8"/>
+              <Button x:Name="CleanupButton" Content="Alan aç  ↗" Click="StorageSettings" Margin="0,0,8,8"/>
+              <Button x:Name="RecoveryButton" Content="Geri al" Click="RestoreFiles" Margin="0,0,0,8"/>
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Muted}" x:Name="StorageHint" Text="Yalnızca bu klasördeki dosyalar. İncelenen boyut, boşaltılabilir alanı göstermez." Margin="0,4,0,16"/>
+          </StackPanel>
+          <Border x:Name="StorageCard" Style="{StaticResource Panel}" Padding="16">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                <Button x:Name="RepeatScan" DockPanel.Dock="Right" Content="Tekrar incele" Click="RepeatFiles" Padding="10,5"
+                        Visibility="{Binding Storage.CanRetry, Converter={StaticResource VisibleIf}}" IsEnabled="{Binding Ready}"/>
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton x:Name="FilesTab" GroupName="StorageView" Style="{StaticResource ListTab}" IsChecked="True" Content="{Binding Storage.ScopeName}"/>
+                  <RadioButton x:Name="BreakdownTab" GroupName="StorageView" Style="{StaticResource ListTab}" Content="Dağılım"/>
+                  <RadioButton x:Name="ChangesTab" GroupName="StorageView" Style="{StaticResource ListTab}" Content="Değişimler"/>
+                  <RadioButton x:Name="SkippedTab" GroupName="StorageView" Style="{StaticResource ListTab}" Content="{Binding Storage.SkipLabel}"/>
+                </StackPanel>
+              </DockPanel>
+              <Grid>
+              <DockPanel Visibility="{Binding IsChecked, ElementName=FilesTab, Converter={StaticResource VisibleIf}}">
+              <DockPanel x:Name="StorageTop" DockPanel.Dock="Top" Margin="0,0,0,12">
+                <TextBox x:Name="StorageSearch" DockPanel.Dock="Right" Width="152" TextChanged="Search" AutomationProperties.Name="Depolama içinde ara" Padding="6,5" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}"/>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Margin="10,0,8,0" Text="Ara"/>
+                <TextBlock FontWeight="SemiBold" Text="{Binding Storage.SelectionInfo}" TextWrapping="Wrap"/>
+              </DockPanel>
+              <DockPanel DockPanel.Dock="Top" x:Name="StorageFilters" Margin="0,0,0,8"
+                         Visibility="{Binding Storage.ShowFilters, Converter={StaticResource VisibleIf}}">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                  <RadioButton x:Name="StorageAll" GroupName="FileFilter" Style="{StaticResource ListTab}" IsChecked="True" Checked="FilterChanged" Content="Tümü"/>
+                  <RadioButton x:Name="StorageLarge" GroupName="FileFilter" Style="{StaticResource ListTab}" Checked="FilterChanged" Content="100 MB ve üzeri"/>
+                  <RadioButton x:Name="StorageOld" GroupName="FileFilter" Style="{StaticResource ListTab}" Checked="FilterChanged" Content="90+ gün" ToolTip="En az 90 gündür değişmeyenler. Son kullanım tarihi bilinmiyor." AutomationProperties.Name="En az 90 gündür değişmeyenler"/>
+                  <RadioButton x:Name="StorageCombined" GroupName="FileFilter" Style="{StaticResource ListTab}" Checked="FilterChanged" Content="Büyük ve eski" ToolTip="En az 100 MB ve 90 gündür değişmemiş dosyalar"/>
+                  <RadioButton x:Name="StorageKind" Visibility="Collapsed" GroupName="FileFilter" Style="{StaticResource ListTab}" Checked="FilterChanged"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Muted}" Margin="5,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Text="{Binding Items.Count, ElementName=StorageTable, StringFormat='{}{0:N0} sonuç'}"/>
+              </DockPanel>
+              <StackPanel DockPanel.Dock="Bottom">
+                <DockPanel Margin="0,8,0,0" Visibility="{Binding Storage.Downloads, Converter={StaticResource VisibleIf}}">
+                  <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" IsEnabled="{Binding Ready}">
+                    <Button x:Name="DeleteOne" Click="DeleteSelected" Visibility="Collapsed" IsEnabled="False" Content="Kalıcı sil…" Padding="8,8" Margin="0,0,6,0"/>
+                    <Button x:Name="PickFile" Click="Pick" Content="Seçime ekle" IsEnabled="False" Padding="11,8"/>
+                    <Button x:Name="ShowChosen" Click="ToggleSelected" Content="{Binding Storage.PreviewLabel}" IsEnabled="{Binding Storage.AnyChosen}" Margin="6,0" Padding="11,8"/>
+                    <Button x:Name="ReviewMove" Visibility="{Binding Storage.Previewing, Converter={StaticResource VisibleIf}}" Margin="0,0,6,0" Style="{StaticResource Primary}" Content="Taşımayı incele" Click="ReviewFiles" Padding="10,8"/>
+                    <Button Content="Klasörde göster" Click="Reveal" Padding="11,8"/>
+                  </StackPanel>
+                  <TextBlock Style="{StaticResource Muted}" Margin="0,0,10,0" Text="{Binding SelectedItem.FullPath, ElementName=StorageTable}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                </DockPanel>
+              </StackPanel>
+              <DataGrid x:Name="StorageTable" SelectionChanged="FileSelected" ItemsSource="{Binding Storage.Rows}" AutomationProperties.Name="Dosyalar" >
+              <DataGrid.Columns>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Dosya adı" Width="*" Binding="{Binding Name}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Boyut" Width="115" Binding="{Binding Size, Converter={StaticResource Bytes}}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Son değişiklik" Width="168" Binding="{Binding Modified, StringFormat='{}{0:dd.MM.yyyy  HH:mm}'}"/>
+              </DataGrid.Columns>
+            </DataGrid>
+              </DockPanel>
+              <DockPanel Visibility="{Binding IsChecked, ElementName=BreakdownTab, Converter={StaticResource VisibleIf}}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,2,0,8">
+                  <Button Name="ShowGroup" DockPanel.Dock="Right" Click="OpenGroup" Content="Dosyaları göster" Padding="10,6">
+                    <Button.Style>
+                      <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding SelectedItem, ElementName=BreakdownTable}" Value="{x:Null}">
+                            <Setter Property="IsEnabled" Value="False"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Button.Style>
+                  </Button>
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Storage.GroupInfo}"/>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" Style="{StaticResource Muted}" Text="Türler dosya uzantısına göredir. Büyük ve eski dosyalar en az 100 MB boyutundadır ve 90 gündür değişmemiştir. Otomatik seçim yapılmaz."/>
+                <DataGrid Name="BreakdownTable" ItemsSource="{Binding Storage.Groups}" AutomationProperties.Name="İncelenen dosya türleri">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Tür" Width="1.1*" Binding="{Binding Title}" ElementStyle="{StaticResource CellText}"/>
+                    <DataGridTextColumn Header="Adet" Width="76" Binding="{Binding Count, StringFormat=N0}" ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}"/>
+                    <DataGridTextColumn Header="Boyut" Width="105" Binding="{Binding Bytes, Converter={StaticResource Bytes}}" ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}"/>
+                    <DataGridTemplateColumn Header="Pay" Width="*" SortMemberPath="Percent">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                          <DockPanel Margin="7,0">
+                            <TextBlock DockPanel.Dock="Right" MinWidth="53" TextAlignment="Right" Text="{Binding Percent, StringFormat='{}{0:N1}%'}"/>
+                            <ProgressBar Height="7" BorderThickness="0" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" Background="{DynamicResource Line}" Foreground="{DynamicResource Accent}" AutomationProperties.Name="Dosya boyutu payı"/>
+                          </DockPanel>
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Büyük ve eski" Width="125" Binding="{Binding LargeAndOld}" ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+              </DockPanel>
+              <DockPanel Visibility="{Binding IsChecked, ElementName=ChangesTab, Converter={StaticResource VisibleIf}}">
+                <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,5,0,10" TextWrapping="Wrap" Text="{Binding Storage.Comparison}"/>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                           Text="Yalnız bu klasörde incelenebilen dosyalar karşılaştırılır. Görünmeyen dosyalar taşınmış veya kapsam dışında kalmış olabilir."/>
+                <DataGrid x:Name="ChangesTable" ItemsSource="{Binding Storage.Changes}" AutomationProperties.Name="Dosya boyutu değişimleri">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Dosya adı" Width="*" Binding="{Binding Name}"/>
+                    <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Şimdi" Width="120" Binding="{Binding Size, Converter={StaticResource Bytes}}"/>
+                    <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Değişim" Width="146" Binding="{Binding Difference}" SortMemberPath="Delta"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+              </DockPanel>
+              <DockPanel Visibility="{Binding IsChecked, ElementName=SkippedTab, Converter={StaticResource VisibleIf}}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,2,0,8">
+                  <Button DockPanel.Dock="Right" x:Name="FindOwner" IsEnabled="False" Click="InspectLock" Padding="10,6" Content="Kim kullanıyor?"/>
+                  <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"
+                             Text="Kilitli bir dosya seçerek onu kullanan uygulamaları sorgulayabilirsiniz."/>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Storage.LockMessage}" AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0"
+                           MaxHeight="42" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Storage.LockMessage}"/>
+                <DataGrid x:Name="SkippedTable" ItemsSource="{Binding Storage.Issues}" AutomationProperties.Name="Atlama nedenleri">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Neden" Width="1.2*" Binding="{Binding Reason}"/>
+                    <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Kilitli dosya" Width="*" Binding="{Binding Label}"/>
+                    <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Adet" Width="90" Binding="{Binding Count}"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+              </DockPanel>
+              </Grid>
+            </DockPanel>
+          </Border>
+        </DockPanel>
+        <DockPanel x:Name="AppsPage" Visibility="Collapsed">
+          <StackPanel DockPanel.Dock="Top">
+            <WrapPanel IsEnabled="{Binding Ready}">
+              <Button Content="Yenile" Click="AppsFirst" Margin="0,0,8,8"/>
+              <Button x:Name="AppsSecondButton" Content="30 sn gözlemle" Click="AppsSecond" Margin="0,0,8,8"/>
+              <Button Content="Başlangıç ayarları  ↗" Click="AppsSettings" Margin="0,0,0,8"/>
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Muted}" x:Name="AppsHint" Text="Özel RAM, yalnızca o işlemin kullandığı fiziksel bellektir." Margin="0,4,0,16"/>
+          </StackPanel>
+          <Border Style="{StaticResource Panel}" Padding="16">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBox x:Name="AppsSearch" DockPanel.Dock="Right" Width="152" TextChanged="Search" AutomationProperties.Name="Uygulamalar içinde ara" Padding="6,5" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}"/>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Margin="10,0,8,0" Text="Ara"/>
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton x:Name="ProcessesTab" Style="{StaticResource ListTab}" Content="İşlemler" IsChecked="True" Checked="SelectList"/>
+                  <RadioButton x:Name="TotalsTab" Style="{StaticResource ListTab}" Content="Toplam RAM" Checked="SelectList"/>
+                  <RadioButton x:Name="StartupTab" Style="{StaticResource ListTab}" Content="Başlangıç" Checked="SelectList"/>
+                </StackPanel>
+              </DockPanel>
+              <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6" Visibility="{Binding IsChecked, ElementName=StartupTab, Converter={StaticResource VisibleIf}}">
+                <Button x:Name="VerifyStartup" Content="İmzaları incele" Padding="10,6" Margin="0,0,6,0" Click="VerifyStartupClick" IsEnabled="{Binding Ready}" ToolTip="Desteklenen yerel programların imzalarını çevrimdışı denetler. İptal durumu çevrimiçi sorgulanmaz."/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,6,0">
+                  <RadioButton x:Name="AllSources" GroupName="Sources" Style="{StaticResource ListTab}" IsChecked="True" Checked="FilterChanged" Content="Tümü" AutomationProperties.Name="Tüm kaynaklar"/>
+                  <RadioButton x:Name="RunOnly" GroupName="Sources" Style="{StaticResource ListTab}" Checked="FilterChanged" Content="Run"/>
+                  <RadioButton x:Name="FolderOnly" GroupName="Sources" Style="{StaticResource ListTab}" Checked="FilterChanged" Content="Klasör"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Visibility="{Binding Apps.SignaturesReady, Converter={StaticResource VisibleIf}}">
+                  <RadioButton x:Name="AllSigns" GroupName="Signatures" Style="{StaticResource ListTab}" IsChecked="True" Checked="FilterChanged" Content="Tüm imzalar"/>
+                  <RadioButton x:Name="VerifiedOnly" GroupName="Signatures" Style="{StaticResource ListTab}" Checked="FilterChanged" Content="Doğrulanan"/>
+                  <RadioButton x:Name="UnverifiedOnly" GroupName="Signatures" Style="{StaticResource ListTab}" Checked="FilterChanged" Content="Belirsiz"/>
+                </StackPanel>
+              </WrapPanel>
+              <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <DockPanel Visibility="{Binding IsChecked, ElementName=ProcessesTab, Converter={StaticResource VisibleIf}}">
+                  <Button DockPanel.Dock="Right" Content="Kapatmayı iste…" x:Name="NormalClose" Visibility="Collapsed" Click="RequestClose" IsEnabled="{Binding Ready}" Padding="10,5"/>
+                  <Button DockPanel.Dock="Right" Content="Pencereyi incele" x:Name="InspectWindow" Click="InspectSelected" Padding="12,5" IsEnabled="{Binding Ready}" ToolTip="Seçilen işlemin pencere durumunu kontrol eder. Gerçek uygulamaları kapatmaz."/>
+                  <CheckBox x:Name="AlwaysSeen" DockPanel.Dock="Right" Margin="10,0,14,0" Foreground="{DynamicResource Ink}"
+                            Content="16 ölçümde de görülenler" VerticalAlignment="Center" Checked="FilterChanged" Unchecked="FilterChanged"
+                            Visibility="{Binding Apps.CompleteObservation, Converter={StaticResource VisibleIf}}"
+                            ToolTip="Yalnızca bu 30 saniyelik gözlemi kapsar."/>
+                  <TextBlock x:Name="ProcessSummary">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                        <Setter Property="Text" Value="{Binding Apps.Summary}"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsChecked, ElementName=AlwaysSeen}" Value="True">
+                            <Setter Property="Text" Value="{Binding Items.Count, ElementName=AppsTable, StringFormat='{}{0:N0} sonuç  ·  30 sn gözlem'}"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Muted}" Text="{Binding Items.Count, ElementName=StartupTable, StringFormat='{}{0} başlangıç kaydı  ·  Etkinlik durumunu Windows ayarlarından kontrol edin.'}" Visibility="{Binding IsChecked, ElementName=StartupTab, Converter={StaticResource VisibleIf}}"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Ölçülemeyen işlemler toplama katılmaz. Dosya yolu bilinmeyenler ayrı gösterilir." Visibility="{Binding IsChecked, ElementName=TotalsTab, Converter={StaticResource VisibleIf}}"/>
+              </Grid>
+              <Grid>
+                <DataGrid x:Name="TotalsTable" ItemsSource="{Binding Apps.Totals}" AutomationProperties.Name="Uygulama başına bellek kullanımı" Visibility="{Binding IsChecked, ElementName=TotalsTab, Converter={StaticResource VisibleIf}}">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Uygulama" Width="*" Binding="{Binding Name}"/>
+                    <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="İşlem" Width="65" Binding="{Binding Count}"/>
+                    <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Özel RAM" Width="110" Binding="{Binding Bytes, Converter={StaticResource Bytes}}"/>
+                    <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Ölçülemeyen" Width="112" Binding="{Binding Missing}"/>
+                    <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="PID listesi" Width="1.1*" Binding="{Binding Pids}"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+                <DataGrid x:Name="StartupTable" Visibility="{Binding IsChecked, ElementName=StartupTab, Converter={StaticResource VisibleIf}}" ItemsSource="{Binding Apps.Startup}" AutomationProperties.Name="Başlangıç kayıtları" >
+              <DataGrid.Columns>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Ad" Width="*" Binding="{Binding Name}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Kaynak" Width="88" Binding="{Binding Source}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="İmza yayıncısı" Width="0.8*" Binding="{Binding Signer}"/>
+              </DataGrid.Columns>
+            </DataGrid>
+                <DataGrid x:Name="AppsTable" Visibility="{Binding IsChecked, ElementName=ProcessesTab, Converter={StaticResource VisibleIf}}" ItemsSource="{Binding Apps.Rows}" AutomationProperties.Name="İşlemler" >
+              <DataGrid.Columns>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="İşlem" Width="*" Binding="{Binding Name}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="PID" Width="76" Binding="{Binding Pid}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Özel RAM" Width="108" Binding="{Binding Bytes, Converter={StaticResource Bytes}}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Zirve" Width="104" Binding="{Binding Peak, Converter={StaticResource Bytes}}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Örnek" Width="69" Binding="{Binding Seen}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Başlangıç" Width="102" Binding="{Binding Source}"/>
+              </DataGrid.Columns>
+            </DataGrid>
+              </Grid>
+            </DockPanel>
+          </Border>
+        </DockPanel>
+        <DockPanel x:Name="ServicesPage" Visibility="Collapsed">
+          <StackPanel DockPanel.Dock="Top">
+            <WrapPanel IsEnabled="{Binding Ready}">
+              <Button Content="Yenile" Click="ServicesFirst" Margin="0,0,8,8"/>
+              <Button x:Name="ServicesSecondButton" Content="Üçüncü tarafları bul" Click="ServicesSecond" Margin="0,0,8,8"/>
+
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Muted}" x:Name="ServicesHint" Text="Ortak bellek bir kez sayılır. Ayrıntılar için listeden bir hizmet seçin." Margin="0,4,0,16"/>
+          </StackPanel>
+          <Border x:Name="ServicePanel" Style="{StaticResource Panel}" Padding="16">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <TextBox x:Name="ServicesSearch" DockPanel.Dock="Right" Width="152" TextChanged="Search" AutomationProperties.Name="Hizmetler içinde ara" Padding="6,5" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}"/>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Margin="10,0,8,0" Text="Ara"/>
+                <TextBlock FontWeight="SemiBold" Text="{Binding Services.Summary}" TextWrapping="Wrap"/>
+              </DockPanel>
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition x:Name="ServiceListRow" Height="3*" MinHeight="105"/>
+                  <RowDefinition x:Name="DividerRow" Height="12"/>
+                  <RowDefinition x:Name="DetailRow" Height="2*" MinHeight="116"/>
+                </Grid.RowDefinitions>
+                <DataGrid x:Name="ServicesTable" ItemsSource="{Binding Services.Rows}" AutomationProperties.Name="Windows hizmetleri" SelectionChanged="ServiceSelected" IsEnabled="{Binding Ready}">
+              <DataGrid.Columns>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Hizmet" Width="*" Binding="{Binding Title}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Durum" Width="112" Binding="{Binding State}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="PID / Grup" Width="145" Binding="{Binding Host}"/>
+                <DataGridTextColumn ElementStyle="{StaticResource NumberCell}" HeaderStyle="{StaticResource NumberHeader}" Header="Özel RAM" SortMemberPath="Bytes" Width="105" Binding="{Binding Memory}"/>
+              </DataGrid.Columns>
+            </DataGrid>
+                <GridSplitter x:Name="DetailDivider" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                    Height="9" Background="Transparent" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                    AutomationProperties.Name="Hizmet ayrıntılarının yüksekliği" KeyboardIncrement="12">
+                  <GridSplitter.Template>
+                    <ControlTemplate TargetType="GridSplitter">
+                      <Grid Background="Transparent">
+                        <Border Height="1" Background="{DynamicResource Line}"/>
+                        <Border Width="40" Height="4" CornerRadius="2" Background="{DynamicResource MutedInk}"/>
+                      </Grid>
+                    </ControlTemplate>
+                  </GridSplitter.Template>
+                </GridSplitter>
+                <DockPanel Grid.Row="2">
+                  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <Button x:Name="ExpandDetails" DockPanel.Dock="Right" Content="Büyüt" Padding="12,4" Click="ToggleDetails" AutomationProperties.Name="Hizmet ayrıntılarını büyüt"/>
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Services.DetailTitle}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Services.DetailTitle}"/>
+                  </DockPanel>
+                  <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+                    <TextBlock Style="{StaticResource Muted}" Text="{Binding Services.Detail}" LineHeight="21" VerticalAlignment="Top" Padding="0,1,10,7"/>
+                  </ScrollViewer>
+                </DockPanel>
+              </Grid>
+            </DockPanel>
+          </Border>
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </Grid>
+  </Border>
+</Window>

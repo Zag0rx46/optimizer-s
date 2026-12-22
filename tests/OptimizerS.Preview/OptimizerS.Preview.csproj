@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <Page Include="../../src/OptimizerS.App/TrialPanel.xaml" Link="TrialPanel.xaml"/>
+    <Compile Include="../../src/OptimizerS.App/TrialPanel.xaml.cs" Link="TrialPanel.xaml.cs"/>
+    <Compile Include="../../src/OptimizerS.App/TrialSession.cs" Link="TrialSession.cs"/>
+    <ProjectReference Include="../../src/OptimizerS.App/OptimizerS.App.csproj"/>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OptimizerS.App/OptimizerS.App.csproj" />
+    <Project Path="src/OptimizerS.Core/OptimizerS.Core.csproj" />
+    <Project Path="src/OptimizerS.Windows/OptimizerS.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OptimizerS.Preview/OptimizerS.Preview.csproj" />
+    <Project Path="tests/OptimizerS.Tests/OptimizerS.Tests.csproj" />
+    <Project Path="tests/OptimizerS.WindowFixture/OptimizerS.WindowFixture.csproj" />
+    <Project Path="tests/OptimizerS.WindowsTests/OptimizerS.WindowsTests.csproj" />
+  </Folder>
+</Solution>

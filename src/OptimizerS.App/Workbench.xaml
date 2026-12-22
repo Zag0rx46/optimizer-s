@@ -1,0 +1,113 @@
+<UserControl x:Class="OptimizerS.App.Workbench"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:OptimizerS.App">
+ <UserControl.Resources>
+  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Margin" Value="0,12"/></Style>
+ </UserControl.Resources>
+ <DockPanel>
+  <WrapPanel DockPanel.Dock="Top" x:Name="Sections" Margin="0,0,0,10"/>
+  <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+   <Button DockPanel.Dock="Right" x:Name="Stop" Click="StopClick" Content="Durdur" Visibility="Collapsed"/>
+   <TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="{DynamicResource MutedInk}" AutomationProperties.LiveSetting="Polite"/>
+  </DockPanel>
+  <Grid x:Name="Body">
+   <ScrollViewer x:Name="Smart" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,5,0">
+     <Border Style="{DynamicResource Panel}">
+      <StackPanel>
+       <DockPanel>
+        <Border DockPanel.Dock="Left" Width="46" Height="46" CornerRadius="12" Background="{DynamicResource Mint}" Margin="0,0,14,0">
+         <TextBlock Style="{DynamicResource Glyph}" Text="&#xEA99;" Foreground="{DynamicResource Accent}"/>
+        </Border>
+        <StackPanel>
+         <TextBlock FontWeight="SemiBold" FontSize="19" Text="Geçici dosyalar"/>
+         <TextBlock Style="{DynamicResource Muted}" Text="Sınıf A   /   Yerel kullanıcı Temp klasörü   /   En az 30 gün"/>
+        </StackPanel>
+       </DockPanel>
+       <TextBlock Style="{DynamicResource Muted}" Margin="0,15,0,0" Text="Yalnızca Windows’un geçici olarak işaretlediği, boş veya tüm baytları sıfır olan tmpXXXX.tmp kalıntıları incelenir. Kilitli ve belirsiz dosyalar korunur."/>
+       <CheckBox x:Name="Consent" Checked="ConsentChange" Unchecked="ConsentChange">
+        <TextBlock TextWrapping="Wrap" Text="Klasör eşitlenmiyor. Uygun kalıntıların kalıcı silinmesini istiyorum."/>
+       </CheckBox>
+       <WrapPanel>
+        <Button x:Name="RunCare" Style="{DynamicResource Primary}" IsEnabled="False" Click="Clean" Content="Tara ve temizle" Margin="0,0,9,4"/>
+        <Button Click="Analyze" Content="Yalnızca analiz et" Margin="0,0,9,4"/>
+        <Button Click="Storage" Content="Disk temizliği" Margin="0,0,0,4"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+     <Border Style="{DynamicResource Panel}" Margin="0,12,0,0">
+      <StackPanel>
+       <TextBlock Style="{DynamicResource Heading}" Text="Son işlem"/>
+       <TextBlock Style="{DynamicResource Muted}" x:Name="Outcome" Margin="0,8,0,0" Text="Henüz analiz yapılmadı. İndirilenler ve tarayıcı verileri bu işlemin dışında."/>
+       <ItemsControl x:Name="Details" MaxHeight="180"><ItemsControl.Template><ControlTemplate TargetType="ItemsControl"><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></ControlTemplate></ItemsControl.Template></ItemsControl>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+   </ScrollViewer>
+   <ScrollViewer x:Name="Browser" VerticalScrollBarVisibility="Auto">
+    <Border Style="{DynamicResource Panel}" VerticalAlignment="Top"><StackPanel>
+     <TextBlock Style="{DynamicResource Heading}" Text="Tarayıcının kendi temizleme ekranı"/>
+     <TextBlock Style="{DynamicResource Muted}" Margin="0,10" Text="Edge, Chrome, Brave veya Firefox’ta temizleyeceğiniz profili açın. Her profil için adımları ayrı uygulayın."/>
+     <Border CornerRadius="10" Background="{DynamicResource Mint}" Padding="18"><TextBlock FontWeight="SemiBold" FontSize="20" Foreground="{DynamicResource Accent}" Text="Ctrl   +   Shift   +   Delete"/></Border>
+     <TextBlock TextWrapping="Wrap" Margin="0,16,0,8" Text="Yalnızca önbelleğe alınmış resim ve dosyaları seçin. Firefox’ta geçici önbellek dosyalarını seçin. Zaman aralığını kontrol edin ve tarayıcıda onaylayın."/>
+     <TextBlock Style="{DynamicResource Muted}" Text="Çerezler, geçmiş, parolalar ve site verileri seçiliyse işaretlerini kaldırın. Çerezlerin silinmesi oturumları kapatabilir. Optimizer S tarayıcı profillerinizi okumaz."/>
+    </StackPanel></Border>
+   </ScrollViewer>
+   <ScrollViewer x:Name="Game" VerticalScrollBarVisibility="Auto">
+    <Border Style="{DynamicResource Panel}" VerticalAlignment="Top"><StackPanel>
+     <TextBlock Style="{DynamicResource Heading}" Text="Oyun öncesi hazırlık"/>
+     <TextBlock Style="{DynamicResource Muted}" Margin="0,9,0,16" Text="Önce bir ölçüm alın. Uygulamaların açık çalışmalarını kaydedin. Hazırlık bittikten sonra belleği tekrar ölçün. Oyunlara ve hizmetlere müdahale edilmez."/>
+     <TextBlock x:Name="GameResult" FontSize="17" TextWrapping="Wrap" Text="Henüz ölçülmedi"/>
+     <WrapPanel Margin="0,16,0,0">
+      <Button Click="Measure" Content="RAM ölç" Margin="0,0,8,8"/>
+      <Button Click="Ram" Content="Çalışanları incele" Margin="0,0,8,8"/>
+      <Button Click="ReturnCare" Content="Geçici dosyalar" Margin="0,0,8,8"/>
+      <Button Click="Settings" Tag="Game" Content="Windows Oyun Modu" Margin="0,0,0,8"/>
+     </WrapPanel>
+    </StackPanel></Border>
+   </ScrollViewer>
+   <ScrollViewer x:Name="History" VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+     <Border Style="{DynamicResource Panel}"><StackPanel>
+      <TextBlock Style="{DynamicResource Heading}" Text="Kurtarma merkezi"/>
+      <TextBlock Style="{DynamicResource Muted}" Margin="0,8,0,14" Text="Kurtarma klasörüne taşınan dosyaları geri alabilirsiniz. Windows’ta Geri Dönüşüm Kutusu’na gönderilen dosyalar oradan geri yüklenir. İki yöntem de hemen yer açmayabilir. Kalıcı silme geri alınamaz."/>
+      <WrapPanel>
+       <Button Content="Geri al" Click="Recover" Margin="0,0,8,4"/>
+       <Button Content="İndirilenler’i incele" Click="Storage" Margin="0,0,8,4"/>
+       <Button x:Name="Recycle" Content="Geri Dönüşüm Kutusu’nu aç" Click="OpenBin" Margin="0,0,8,4"/>
+       <Button Content="Windows depolama" Tag="Storage" Click="Settings" Margin="0,0,0,4"/>
+      </WrapPanel>
+     </StackPanel></Border>
+     <Border Style="{DynamicResource Panel}" Margin="0,12,0,0"><StackPanel>
+      <TextBlock Style="{DynamicResource Heading}" Text="Bu oturumun temizlik raporları"/>
+      <TextBlock Style="{DynamicResource Muted}" Margin="0,8,0,0" x:Name="Reports" Text="Henüz rapor yok. Dosya adları kaydedilmez."/>
+     </StackPanel></Border>
+    </StackPanel>
+   </ScrollViewer>
+   <local:AnalysisPanel x:Name="Analysis"/>
+   <ScrollViewer x:Name="Options" VerticalScrollBarVisibility="Auto">
+    <Border Style="{DynamicResource Panel}" VerticalAlignment="Top"><StackPanel>
+     <TextBlock Style="{DynamicResource Heading}" Text="Görünüm"/>
+     <WrapPanel Margin="0,12,0,18">
+      <Button Content="Açık" Click="Theme" Tag="0" Margin="0,0,8,0"/>
+      <Button Content="Koyu" Click="Theme" Tag="1" Margin="0,0,8,0"/>
+      <Button Content="Sistem" Click="Theme" Tag="2"/>
+     </WrapPanel>
+     <TextBlock Style="{DynamicResource Heading}" Text="Hassas işlemler"/>
+     <CheckBox x:Name="Sensitive" Content="Bu oturumda kalıcı silme seçeneğini göster"/>
+     <TextBlock Style="{DynamicResource Muted}" Text="İndirilenler’de tek bir dosyayı seçime ekleyin ve seçimi inceleyin. Kalıcı silme her dosya için ayrıca onay ister. Alternatif olarak Klasörde göster ile Dosya Gezgini’nde Geri Dönüşüm Kutusu’nu kullanabilirsiniz."/>
+     <TextBlock Style="{DynamicResource Muted}" Margin="0,18,0,0" Text="Tercihler bu oturumla sınırlıdır. Başlangıçta sistem teması kullanılır. Otomatik bakım, telemetri ve arka plan hizmeti yoktur."/>
+    </StackPanel></Border>
+   </ScrollViewer>
+   <ScrollViewer x:Name="About" VerticalScrollBarVisibility="Auto">
+    <Border Style="{DynamicResource Panel}" VerticalAlignment="Top"><StackPanel>
+     <Image Source="OptimizerS.ico" Width="64" Height="64" HorizontalAlignment="Left" Margin="0,0,0,14" AutomationProperties.Name="Optimizer S"/>
+     <TextBlock FontSize="24" FontWeight="SemiBold" Text="Optimizer S"/>
+     <TextBlock Style="{DynamicResource Muted}" Margin="0,6,0,18" Text="1.0.0 RC 1   /   Windows 11 x64   /   Türkçe"/>
+     <TextBlock TextWrapping="Wrap" Text="Hızlı incele salt okunur çalışır. Akıllı bakım yalnızca doğruladığı geçici kalıntıları işler. Kişisel dosyalarınız için Depolama bölümünde seçim yapın. Esc ile bir taramayı durdurun."/>
+     <TextBlock Style="{DynamicResource Muted}" Margin="0,14,0,0" Text="Çevrimdışı çalışır. Kurtarma kayıtları kullanıcı profilinde tutulur. .NET 10 ve WPF lisans bilgileri paketle birlikte sunulur. Bu sürüm adayı imzasızdır."/>
+    </StackPanel></Border>
+   </ScrollViewer>
+  </Grid>
+ </DockPanel>
+</UserControl>

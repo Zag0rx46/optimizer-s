@@ -1,0 +1,126 @@
+<UserControl x:Class="OptimizerS.App.TrialPanel"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ IsVisibleChanged="VisibilityUpdated" PreviewKeyDown="OnKey">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/OptimizerS;component/Controls.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="LineItem" TargetType="Border">
+        <Setter Property="Padding" Value="4,10"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="{DynamicResource Mint}" Padding="13,10" CornerRadius="9" Margin="0,0,0,12">
+      <DockPanel>
+        <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
+        <TextBlock Text="Sadece örnek veriler kullanılır. Gerçek dosyalarınız ve uygulamalarınız etkilenmez."
+                   Foreground="{DynamicResource Accent}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+      </DockPanel>
+    </Border>
+    <TextBlock x:Name="TrialResult" DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,10,0,0"
+               TextTrimming="CharacterEllipsis" MaxHeight="46" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite"/>
+    <Grid>
+      <Border x:Name="Workspace" Style="{StaticResource Panel}" Padding="18,14">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+            <Button DockPanel.Dock="Right" Content="Sıfırla" Click="Reset" Padding="13,7"/>
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="FileTab" GroupName="Trial" Style="{StaticResource ListTab}" Content="Dosyalar" IsChecked="True" Checked="ChangeTab"/>
+              <RadioButton x:Name="WindowTab" GroupName="Trial" Style="{StaticResource ListTab}" Content="Uygulamalar" Checked="ChangeTab"/>
+            </StackPanel>
+          </DockPanel>
+          <Grid>
+            <DockPanel Visibility="{Binding IsChecked, ElementName=FileTab, Converter={StaticResource VisibleIf}}">
+              <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <Button x:Name="ReviewFiles" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Seçimi incele" Click="Review" IsEnabled="False" Padding="15,9"/>
+                <TextBlock x:Name="Selection" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,0"/>
+              </DockPanel>
+              <ScrollViewer x:Name="FileScroll" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,6,0">
+                  <TextBlock Style="{StaticResource Heading}" Text="Örnek İndirilenler" Margin="0,9,0,4"/>
+                  <ItemsControl x:Name="TrialFiles">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Style="{StaticResource LineItem}">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Text="{Binding Size, Converter={StaticResource Bytes}}"/>
+                            <CheckBox Content="{Binding Name}" VerticalContentAlignment="Center" Foreground="{DynamicResource Ink}" Padding="8,3"
+                                      Checked="ChoiceChanged" Unchecked="ChoiceChanged"/>
+                          </DockPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Style="{StaticResource Heading}" Text="Geri alma klasörü" Margin="0,20,0,5"/>
+                  <TextBlock x:Name="EmptyVault" Style="{StaticResource Muted}" Text="Taşınan örnek dosyalar burada görünür. Bu işlem disk alanı açmaz."/>
+                  <ItemsControl x:Name="TrialHeld">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Style="{StaticResource LineItem}">
+                          <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Geri al" Click="Restore" Padding="12,6"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Margin="12,0" Style="{StaticResource Muted}"/>
+                            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+                          </DockPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </DockPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding IsChecked, ElementName=WindowTab, Converter={StaticResource VisibleIf}}">
+              <ItemsControl x:Name="TrialWindows">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource LineItem}">
+                      <DockPanel>
+                        <Button Content="Kapatma isteği" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"
+                                Click="ClosePreview" Visibility="{Binding Eligible, Converter={StaticResource VisibleIf}}"/>
+                        <StackPanel>
+                          <TextBlock Style="{StaticResource Heading}" Text="{Binding Name}"/>
+                          <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{Binding Description}"/>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </DockPanel>
+      </Border>
+      <Border x:Name="Decision" Style="{StaticResource Panel}" Visibility="Collapsed">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="Decline" Content="Vazgeç" IsDefault="True" Click="Cancel" Margin="0,0,10,0"/>
+            <Button x:Name="Accept" Style="{StaticResource Primary}" Click="Confirm"/>
+          </StackPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <TextBlock x:Name="DecisionTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock x:Name="DecisionText" Margin="0,12,0,12" TextWrapping="Wrap" LineHeight="22" FontSize="15"/>
+              <ItemsControl x:Name="DecisionFiles">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource LineItem}">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Text="{Binding Size, Converter={StaticResource Bytes}}"/>
+                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

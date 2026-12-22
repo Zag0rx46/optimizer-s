@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/OptimizerS.Core/OptimizerS.Core.csproj" />
+    <Compile Remove="WindowCloser.cs;GuestRecovery.cs" />
+  </ItemGroup>
+</Project>
